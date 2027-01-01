@@ -37,18 +37,10 @@
     document.querySelector("#empty-state").hidden = shown !== 0;
     document.querySelector("#result-count").textContent = query || activeGenre !== "All" ? shown + (shown === 1 ? " lovely read" : " lovely reads") : "A little something for everyone";
   }
-  document.querySelectorAll(".genre-card").forEach(button => {
-    button.addEventListener("click", () => {
-      activeGenre = button.dataset.genre;
-      document.querySelectorAll(".genre-card").forEach(item => item.classList.toggle("active", item === button));
-      filterBooks();
-      document.querySelector("#featured").scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  });
+
   document.querySelector("#search-form").addEventListener("submit", event => {
     event.preventDefault();
     activeGenre = "All";
-    document.querySelectorAll(".genre-card").forEach(item => item.classList.toggle("active", item.dataset.genre === "All"));
     filterBooks();
     document.querySelector("#featured").scrollIntoView({ behavior: "smooth", block: "start" });
   });
@@ -57,7 +49,6 @@
     event.preventDefault();
     search.value = "";
     activeGenre = "All";
-    document.querySelectorAll(".genre-card").forEach(item => item.classList.toggle("active", item.dataset.genre === "All"));
     filterBooks();
   });
   document.querySelectorAll("[data-add]").forEach(button => {
@@ -105,6 +96,23 @@
     document.querySelector("#form-message").textContent = "Thanks for joining our nook, " + email + "!";
     event.currentTarget.reset();
   });
+  const themeButton = document.querySelector("#theme-toggle");
+  const savedTheme = localStorage.getItem("nook-theme");
+  if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";
+  function syncThemeButton() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    themeButton.textContent = dark ? "☀" : "☾";
+    themeButton.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  themeButton.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    if (next === "dark") document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    localStorage.setItem("nook-theme", next);
+    syncThemeButton();
+  });
+  syncThemeButton();
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".desktop-nav");
   menuButton.addEventListener("click", () => {
