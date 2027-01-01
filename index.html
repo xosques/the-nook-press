@@ -21,6 +21,7 @@
       <button class="icon-button search-toggle" aria-label="Focus search">⌕</button>
       <button class="icon-button" id="wishlist-toggle" aria-label="Wishlist">♡ <span class="tiny-count" id="wish-count">0</span></button>
       <button class="icon-button cart-toggle" aria-label="Shopping cart">♧ <span class="tiny-count" id="cart-count">0</span></button>
+      <button class="icon-button theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch theme">☾</button>
       <a class="sign-in" href="#newsletter">Join us</a>
       <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
     </div>
@@ -45,15 +46,15 @@
     <section class="section genres-section" id="genres">
       <div class="section-heading"><div><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h2>Browse by genre</h2></div><a class="text-link" href="#featured">A world of stories <span>↗</span></a></div>
       <div class="genre-grid">
-        <button class="genre-card active" data-genre="All"><span>✳</span> All stories <b>↗</b></button>
-        <button class="genre-card" data-genre="Fiction"><span>▤</span> Fiction <b>↗</b></button>
-        <button class="genre-card" data-genre="Mystery"><span>⌕</span> Mystery & thriller <b>↗</b></button>
-        <button class="genre-card" data-genre="Fantasy"><span>✧</span> Sci-fi & fantasy <b>↗</b></button>
-        <button class="genre-card" data-genre="Biography"><span>◫</span> Biography & memoir <b>↗</b></button>
-        <button class="genre-card" data-genre="Poetry"><span>❧</span> Poetry <b>↗</b></button>
-        <button class="genre-card" data-genre="History"><span>⌑</span> History <b>↗</b></button>
-        <button class="genre-card" data-genre="Children"><span>✿</span> Children's books <b>↗</b></button>
-        <button class="genre-card" data-genre="Art"><span>◉</span> Art & design <b>↗</b></button>
+        <a class="genre-card active" href="#featured" data-genre-link="all"><span>✳</span> All stories <b>↗</b></a>
+        <a class="genre-card" href="genres/fiction/" data-genre-link="fiction"><span>▤</span> Fiction <b>↗</b></a>
+        <a class="genre-card" href="genres/mystery/" data-genre-link="mystery"><span>⌕</span> Mystery & thriller <b>↗</b></a>
+        <a class="genre-card" href="genres/fantasy/" data-genre-link="fantasy"><span>✧</span> Sci-fi & fantasy <b>↗</b></a>
+        <a class="genre-card" href="genres/biography/" data-genre-link="biography"><span>◫</span> Biography & memoir <b>↗</b></a>
+        <a class="genre-card" href="genres/poetry/" data-genre-link="poetry"><span>❧</span> Poetry <b>↗</b></a>
+        <a class="genre-card" href="genres/history/" data-genre-link="history"><span>⌑</span> History <b>↗</b></a>
+        <a class="genre-card" href="genres/children/" data-genre-link="children"><span>✿</span> Children’s books <b>↗</b></a>
+        <a class="genre-card" href="genres/art/" data-genre-link="art"><span>◉</span> Art & design <b>↗</b></a>
       </div>
     </section>
     <section class="section featured-section" id="featured">
