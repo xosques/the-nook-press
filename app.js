@@ -1,129 +1,37 @@
 (() => {
-  const books = {
-    winter: { title: "The Winter Garden", author: "Clara Thorne", price: 16.99 },
-    woods: { title: "Lost in the Woods", author: "David Sterling", price: 18.50 },
-    light: { title: "A Life of Light", author: "Maya Lin", price: 22.00 },
-    quiet: { title: "The Quiet Room", author: "Elena Rostova", price: 14.95 }
-  };
-  const cart = new Map();
-  const wishlist = new Set();
-  const cards = [...document.querySelectorAll(".book-card")];
-  const grid = document.querySelector("#book-grid");
-  const search = document.querySelector("#book-search");
-  const toast = document.querySelector("#toast");
-  let activeGenre = "All";
-  let toastTimer;
-
-  function notify(message) {
-    toast.textContent = message;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
-  }
-  function updateCounts() {
-    document.querySelector("#cart-count").textContent = [...cart.values()].reduce((a, b) => a + b, 0);
-    document.querySelector("#wish-count").textContent = wishlist.size;
-  }
-  function filterBooks() {
-    const query = search.value.trim().toLowerCase();
-    let shown = 0;
-    cards.forEach(card => {
-      const book = books[card.querySelector("[data-add]").dataset.add];
-      const matchesGenre = activeGenre === "All" || card.dataset.genre === activeGenre;
-      const matchesQuery = !query || (book.title + " " + book.author + " " + card.dataset.genre).toLowerCase().includes(query);
-      card.hidden = !(matchesGenre && matchesQuery);
-      if (!card.hidden) shown++;
-    });
-    document.querySelector("#empty-state").hidden = shown !== 0;
-    document.querySelector("#result-count").textContent = query || activeGenre !== "All" ? shown + (shown === 1 ? " lovely read" : " lovely reads") : "A little something for everyone";
-  }
-
-  document.querySelector("#search-form").addEventListener("submit", event => {
-    event.preventDefault();
-    activeGenre = "All";
-    filterBooks();
-    document.querySelector("#featured").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  search.addEventListener("input", filterBooks);
-  document.querySelector("#clear-filter").addEventListener("click", event => {
-    event.preventDefault();
-    search.value = "";
-    activeGenre = "All";
-    filterBooks();
-  });
-  document.querySelectorAll("[data-add]").forEach(button => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.add;
-      cart.set(id, (cart.get(id) || 0) + 1);
-      updateCounts();
-      notify(books[id].title + " added to your bag.");
-      button.innerHTML = "Added ✓";
-      setTimeout(() => button.innerHTML = 'Add to bag <span>↗</span>', 1300);
-    });
-  });
-  document.querySelectorAll("[data-wish]").forEach(button => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.wish;
-      if (wishlist.has(id)) {
-        wishlist.delete(id);
-        button.classList.remove("is-wished");
-        button.textContent = "♡";
-        notify(books[id].title + " removed from your wishlist.");
-      } else {
-        wishlist.add(id);
-        button.classList.add("is-wished");
-        button.textContent = "♥";
-        notify(books[id].title + " saved to your wishlist.");
-      }
-      updateCounts();
-    });
-  });
-  document.querySelector("#wishlist-toggle").addEventListener("click", () => {
-    const names = [...wishlist].map(id => books[id].title);
-    notify(names.length ? "Your wishlist: " + names.join(", ") : "Your wishlist is waiting for its first story.");
-  });
-  document.querySelector(".cart-toggle").addEventListener("click", () => {
-    const items = [...cart].map(([id, qty]) => books[id].title + " × " + qty);
-    notify(items.length ? "Your bag: " + items.join(", ") : "Your bag is empty. Find a story you love.");
-  });
-  document.querySelector(".search-toggle").addEventListener("click", () => {
-    search.focus();
-    search.scrollIntoView({ behavior: "smooth", block: "center" });
-  });
-  document.querySelector("#newsletter-form").addEventListener("submit", event => {
-    event.preventDefault();
-    const email = document.querySelector("#email").value.trim();
-    document.querySelector("#form-message").textContent = "Thanks for joining our nook, " + email + "!";
-    event.currentTarget.reset();
-  });
-  const themeButton = document.querySelector("#theme-toggle");
-  const savedTheme = localStorage.getItem("nook-theme");
-  if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";
-  function syncThemeButton() {
-    const dark = document.documentElement.dataset.theme === "dark";
-    themeButton.textContent = dark ? "☀" : "☾";
-    themeButton.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-    themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
-  }
-  themeButton.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    if (next === "dark") document.documentElement.dataset.theme = "dark";
-    else delete document.documentElement.dataset.theme;
-    localStorage.setItem("nook-theme", next);
-    syncThemeButton();
-  });
-  syncThemeButton();
-  const menuButton = document.querySelector(".menu-toggle");
-  const nav = document.querySelector(".desktop-nav");
-  menuButton.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    menuButton.setAttribute("aria-expanded", String(open));
-    menuButton.textContent = open ? "✕" : "☰";
-  });
-  nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    nav.classList.remove("open");
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.textContent = "☰";
-  }));
-  updateCounts();
+ "use strict";
+ const WHATSAPP="918766394630";
+ const books={
+  winter:{title:"The Winter Garden",author:"Clara Thorne",price:16.99},
+  woods:{title:"Lost in the Woods",author:"David Sterling",price:18.50},
+  light:{title:"A Life of Light",author:"Maya Lin",price:22},
+  quiet:{title:"The Quiet Room",author:"Elena Rostova",price:14.95}
+ };
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+ let cart=read("nook-bag",{}),wish=read("nook-wishlist",[]);
+ const toast=$("#toast"),search=$("#book-search");
+ let timer;
+ function notify(msg){if(!toast)return;toast.textContent=msg;toast.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove("show"),2600)}
+ function count(){const n=Object.values(cart).reduce((x,y)=>x+y,0);if($("#cart-count"))$("#cart-count").textContent=n;if($("#wish-count"))$("#wish-count").textContent=wish.length}
+ function save(){localStorage.setItem("nook-bag",JSON.stringify(cart));localStorage.setItem("nook-wishlist",JSON.stringify(wish));count()}
+ function wa(message){window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")}
+ function order(){const items=Object.entries(cart).filter(([id,q])=>q>0&&books[id]);if(!items.length){notify("Your bag is empty. Add a book first.");return}const lines=items.map(([id,q])=>books[id].title+" — quantity "+q+" — $"+(books[id].price*q).toFixed(2));const total=items.reduce((n,[id,q])=>n+books[id].price*q,0);wa("Hello The Nook Press! I'd like to order:\n\n"+lines.join("\n")+"\n\nEstimated total: $"+total.toFixed(2)+"\n\nPlease confirm availability, final price and delivery details.");}
+ function setTheme(){const b=$("#theme-toggle");if(!b)return;const dark=document.documentElement.dataset.theme==="dark";b.textContent=dark?"☀":"☾";b.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");b.title=dark?"Switch to light mode":"Switch to dark mode"}
+ if(localStorage.getItem("nook-theme")==="dark")document.documentElement.dataset.theme="dark";
+ $("#theme-toggle")?.addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";if(dark)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;localStorage.setItem("nook-theme",dark?"dark":"light");setTheme()});setTheme();
+ const nav=$(".desktop-nav"),menu=$(".menu-toggle");
+ menu?.addEventListener("click",()=>{const open=nav?.classList.toggle("open")??false;menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close menu":"Open menu");menu.textContent=open?"✕":"☰"});
+ nav?.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{nav.classList.remove("open");menu?.setAttribute("aria-expanded","false");if(menu){menu.textContent="☰";menu.setAttribute("aria-label","Open menu")}}));
+ function filter(){if(!search)return;const q=search.value.trim().toLowerCase();let shown=0;$$(".book-card[data-genre]").forEach(card=>{const text=card.textContent.toLowerCase()+" "+card.dataset.genre.toLowerCase();card.hidden=!!q&&!text.includes(q);if(!card.hidden)shown++});if($("#empty-state"))$("#empty-state").hidden=shown>0;if($("#result-count"))$("#result-count").textContent=q?shown+" matching reads":"A little something for everyone"}
+ $("#search-form")?.addEventListener("submit",e=>{e.preventDefault();filter();$("#featured")?.scrollIntoView({behavior:"smooth"})});search?.addEventListener("input",filter);
+ $("#clear-filter")?.addEventListener("click",e=>{e.preventDefault();if(search)search.value="";filter()});
+ $$("[data-add]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.add;if(!books[id])return;cart[id]=(cart[id]||0)+1;save();notify(books[id].title+" added to your bag.");b.textContent="Added ✓";setTimeout(()=>b.innerHTML='Add to bag <span>↗</span>',1200)}));
+ $$("[data-wish]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.wish;if(wish.includes(id)){wish=wish.filter(x=>x!==id);b.classList.remove("is-wished");b.textContent="♡";notify("Removed from wishlist.")}else{wish.push(id);b.classList.add("is-wished");b.textContent="♥";notify("Saved to wishlist.")}save()}));
+ $("#wishlist-toggle")?.addEventListener("click",()=>{const titles=wish.map(id=>books[id]?.title).filter(Boolean);notify(titles.length?"Wishlist: "+titles.join(", "):"Your wishlist is empty.")});
+ $$(".cart-toggle").forEach(b=>b.addEventListener("click",order));
+ $(".search-toggle")?.addEventListener("click",()=>{search?.focus();search?.scrollIntoView({behavior:"smooth",block:"center"})});
+ $("#newsletter-form")?.addEventListener("submit",e=>{e.preventDefault();const email=$("#email")?.value.trim();if(!email)return;wa("Hello The Nook Press! Please add me to your newsletter: "+email);if($("#form-message"))$("#form-message").textContent="WhatsApp opened so you can send your subscription request.";e.currentTarget.reset()});
+ $$('a[href="#newsletter"]').forEach(link=>{if(/Contact us|Shipping & returns|FAQs|Store locator|Privacy|Terms/i.test(link.textContent)){link.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hello The Nook Press! I have a question about your bookstore.")}});
+ count();
 })();
