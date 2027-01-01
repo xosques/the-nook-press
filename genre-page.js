@@ -35,19 +35,26 @@
   ]
  };
  const key=document.body.dataset.genre,items=catalog[key]||[];
- const grid=document.querySelector("#category-books"),empty=document.querySelector("#category-empty");
+ const $=s=>document.querySelector(s);
+ const grid=$("#category-books"),empty=$("#category-empty"),note=$("#category-note");
+ let bag={};try{bag=JSON.parse(localStorage.getItem("nook-bag")||"{}")}catch{bag={}}
+ const phone="918766394630";
+ function notify(message){if(note)note.textContent=message}
+ function order(){const rows=Object.entries(bag).filter(([name,q])=>q>0);if(!rows.length){notify("Your bag is empty. Add a book first.");return}const text="Hello The Nook Press! I'd like to order:\\n\\n"+rows.map(([name,q])=>name+" — quantity "+q).join("\\n")+"\\n\\nPlease confirm availability, final price and delivery details.";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}
  if(grid&&items.length){
   grid.innerHTML=items.map((b,i)=>'<article class="book-card category-book-card"><div class="book-cover '+b.cover+'"><span class="cover-kicker">THE NOOK PRESS</span><strong>'+b.art+'</strong><small>'+b.author.toUpperCase()+'</small></div><div class="book-info"><div class="book-meta"><span>'+b.label+'</span><span>★ '+b.rating+'</span></div><h3>'+b.title+'</h3><p>'+b.author+'</p><p class="book-description">'+b.note+'</p><div class="book-bottom"><strong>'+b.price+'</strong><button class="add-button" data-index="'+i+'">Add to bag <span>↗</span></button></div></div></article>').join("");
-  grid.querySelectorAll(".add-button").forEach(btn=>btn.addEventListener("click",()=>{const b=items[Number(btn.dataset.index)];const bag=JSON.parse(localStorage.getItem("nook-bag")||"{}");bag[b.title]=(bag[b.title]||0)+1;localStorage.setItem("nook-bag",JSON.stringify(bag));btn.textContent="Added ✓";document.querySelector("#category-note").textContent=b.title+" added to your bag.";setTimeout(()=>{btn.innerHTML='Add to bag <span>↗</span>'},1200);}));
+  grid.querySelectorAll(".add-button").forEach(btn=>btn.addEventListener("click",()=>{const b=items[Number(btn.dataset.index)];bag[b.title]=(bag[b.title]||0)+1;localStorage.setItem("nook-bag",JSON.stringify(bag));notify(b.title+" added to your bag.");btn.textContent="Added ✓";setTimeout(()=>btn.innerHTML='Add to bag <span>↗</span>',1200)}));
  }
  if(empty)empty.hidden=items.length>0;
- const count=document.querySelector("#category-count");if(count)count.textContent=items.length+" curated reads";
- const themeButton=document.querySelector("#theme-toggle");
- if(themeButton){
-  if(localStorage.getItem("nook-theme")==="dark")document.documentElement.dataset.theme="dark";
-  function sync(){const dark=document.documentElement.dataset.theme==="dark";themeButton.textContent=dark?"☀":"☾";themeButton.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");}
-  themeButton.addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";if(dark)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;localStorage.setItem("nook-theme",dark?"dark":"light");sync();});sync();
- }
+ const count=$("#category-count");if(count)count.textContent=items.length+" curated reads";
+ const theme=$("#theme-toggle");
+ if(localStorage.getItem("nook-theme")==="dark")document.documentElement.dataset.theme="dark";
+ function syncTheme(){if(!theme)return;const dark=document.documentElement.dataset.theme==="dark";theme.textContent=dark?"☀":"☾";theme.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode")}
+ theme?.addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";if(dark)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;localStorage.setItem("nook-theme",dark?"dark":"light");syncTheme()});syncTheme();
  const menu=document.querySelector(".menu-toggle"),nav=document.querySelector(".desktop-nav");
- if(menu&&nav){menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close menu":"Open menu");menu.textContent=open?"✕":"☰";});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");menu.textContent="☰";}));}
+ menu?.addEventListener("click",()=>{const open=nav?.classList.toggle("open")??false;menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"✕":"☰";menu.setAttribute("aria-label",open?"Close menu":"Open menu")});
+ nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu?.setAttribute("aria-expanded","false");if(menu){menu.textContent="☰";menu.setAttribute("aria-label","Open menu")}}));
+ document.querySelectorAll(".cart-toggle").forEach(b=>b.addEventListener("click",order));
+ document.querySelectorAll(".search-toggle").forEach(b=>b.addEventListener("click",()=>{window.location.href="../../#book-search"}));
+ document.querySelectorAll(".wishlist-toggle").forEach(b=>b.addEventListener("click",()=>notify("Your wishlist is available from the bookstore homepage.")));
 })();
